@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ebcYqTqYGrIpY1Lfk1UAC7uqU5/A3NClGGhO6zhVTKI='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>REA Studio login relay</title>
+<style>body{background:#0B0B0F;color:#F5F5F7;font:15px Segoe UI,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}a{color:#B9A9FF}div{max-width:480px;padding:24px}</style>
+</head><body><div><p id="msg">Returning to REA Studio on this computer…</p>
+<p><a id="go" href="http://127.0.0.1:8765/#/channels">Continue to REA Studio</a></p></div>
+<script>(function () {
+  // Forwards Meta's login reply to REA Studio on this computer. Fixed target: never an open redirect.
+  var TARGET = "http://127.0.0.1:8765/api/rea/oauth/instagram/callback";
+  var ALLOWED = ["code", "state", "error", "error_reason", "error_description"];
+  var inp = new URLSearchParams(window.location.search), out = new URLSearchParams();
+  ALLOWED.forEach(function (k) { var v = inp.get(k); if (v !== null && v.length <= 2048) out.set(k, v); });
+  var msg = document.getElementById("msg");
+  if (!out.get("state")) { msg.textContent = "This page only relays an Instagram login started from REA Studio. Nothing to do."; return; }
+  var url = TARGET + "?" + out.toString();
+  history.replaceState(null, "", window.location.pathname); // drop the one-time code from this tab's history
+  document.getElementById("go").href = url;
+  window.location.replace(url);
+})();
+</script>
+</body></html>
